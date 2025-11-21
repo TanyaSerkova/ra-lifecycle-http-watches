@@ -1,7 +1,5 @@
 import { type ClockType } from "./models";
-import { DateTime } from 'luxon';
-import React from "react";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 
 interface ClockProps {
     clock: ClockType;
@@ -9,37 +7,30 @@ interface ClockProps {
 }
 
 export default function Clock({ clock, deleteClock }: ClockProps){
-    const { city, timeZone, id } = clock;
-    let zoneToString = '';
-
-    if (timeZone[0] === "-" || timeZone[0] === "+") {
-    zoneToString = "UTC" + timeZone;
-  } else if (timeZone.length === 0) {
-    zoneToString = "system";
-  } else {
-    zoneToString = "UTC+" + timeZone;
-  }
-
-    const [now, setNow] = useState(
-        DateTime.fromObject({}, { zone: zoneToString })
-    )
+    const [time, setTime ] = useState(new Date());
+     const { city, timeZone, id } = clock;
 
     useEffect(() => {
         const interval = setInterval(() => {
-            setNow(DateTime.fromObject({}, { zone: zoneToString }));
+            setTime(new Date());
         }, 1000);
 
         return () => clearInterval(interval);
-    }, [zoneToString]);
+    }, []);
+
+    const localTime = new Date(time.getTime() + timeZone * 60 * 60 * 1000);
+    const hours = localTime.getUTCHours();
+    const minutes = localTime.getUTCMinutes();
+  const seconds = localTime.getUTCSeconds();
 
     return (
         <div>
         <div className="clock-title">{ city }</div>
         <div className="clock">
             <div className="clock-cross" onClick={ deleteClock } data-id={ id }>X</div>
-            <div className="hour" style={{ transform: `rotate(${now.hour * 30}deg)` }}></div>
-            <div className="minute" style={{ transform: `rotate(${now.minute * 6}deg)` }}></div>
-            <div className="second" style={{ transform: `rotate(${now.second * 6}deg)` }}></div>
+            <div className="hour" style={{ transform: `rotate(${30 * (hours + (1/60) * minutes)}deg)` }}></div>
+            <div className="minute" style={{ transform: `rotate(${6 * (minutes + (1/60) * seconds)}deg)` }}></div>
+            <div className="second" style={{ transform: `rotate(${seconds * 6}deg)` }}></div>
             <div className="dot"></div>
         </div>
         </div>

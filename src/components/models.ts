@@ -1,5 +1,5 @@
 export type ClockType = {
     city: string
-    timeZone: string
-    id: string
+    timeZone: number
+    id: number
 }

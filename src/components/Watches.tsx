@@ -6,9 +6,7 @@ import React from "react";
 export default function Watches() {
   const [city, setCity] = useState("");
   const [timeZone, setTimeZone] = useState("");
-  const [clocks, setClocks] = useState<ClockType[]>([
-    { city: "Местное время", timeZone: "", id: "1" },
-  ]);
+  const [clocks, setClocks] = useState<ClockType[]>([]);
 
 const onSubmitHandler = (event: React.FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -21,14 +19,14 @@ const onSubmitHandler = (event: React.FormEvent<HTMLFormElement>): void => {
     const data = { city, timeZone: adjustedTimeZone, id };
     if (data.city.length === 0) return;
 
-    setClocks([...clocks, data]);
+    setClocks([...clocks, { id: Date.now(), city, timeZone: Number(timeZone) }]);
     setCity("");
     setTimeZone("");
   };
 
   const deleteClock = (event: React.MouseEvent<HTMLDivElement>) => {
-    const clockId = event.currentTarget.getAttribute("data-id");
-    const newClocks = clocks.filter((el) => el.id !== clockId);
+   const clockId = event.currentTarget.getAttribute("data-id");
+    const newClocks = clocks.filter((el) => el.id !== Number(clockId));
     setClocks(newClocks);
   };
 
